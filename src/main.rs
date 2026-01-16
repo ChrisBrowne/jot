@@ -27,10 +27,15 @@ fn build_ui(app: &Application) {
         AudioRecorder::new().expect("Failed to create audio recorder"),
     ));
 
+    // Read model name from environment variable
+    let model_name = std::env::var("JOT_WHISPER_MODEL")
+        .unwrap_or_else(|_| "ggml-base.en.bin".to_string());
+    let window_title = format!("Jot - Recording ({})", model_name);
+
     let window = ApplicationWindow::builder()
         .application(app)
-        .title("Jot - Recording")
-        .default_width(300)
+        .title(&window_title)
+        .default_width(450)
         .default_height(150)
         .resizable(false)
         .build();
