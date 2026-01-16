@@ -61,6 +61,16 @@ Run directly:
 ./target/release/jot
 ```
 
+### Using a different Whisper model
+
+By default, Jot uses `ggml-base.en.bin`. To use a different model, set the `JOT_WHISPER_MODEL` environment variable:
+
+```bash
+JOT_WHISPER_MODEL=ggml-large.bin jot
+```
+
+Available models can be found at [whisper.cpp on Hugging Face](https://huggingface.co/ggerganov/whisper.cpp). Download your chosen model to `~/.local/share/jot/models/`.
+
 ### Global keyboard shortcut (GNOME)
 
 1. Settings → Keyboard → Custom Shortcuts
