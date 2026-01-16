@@ -67,7 +67,7 @@ fn build_ui(app: &Application) {
     let recording_label = Label::new(Some("Recording..."));
     recording_label.add_css_class("recording-label");
 
-    let status_label = Label::new(Some("Press Ctrl+Y or click Stop when done"));
+    let status_label = Label::new(Some("Ctrl+Y to finish, Escape to cancel"));
     status_label.add_css_class("status-label");
 
     let stop_button = Button::with_label("Stop Recording");
@@ -171,9 +171,14 @@ fn build_ui(app: &Application) {
 
     let controller = gtk4::EventControllerKey::new();
     let stop_button_for_key = stop_button.clone();
+    let window_for_key = window.clone();
     controller.connect_key_pressed(move |_, key, _, modifier| {
         if key == gtk4::gdk::Key::y && modifier.contains(gtk4::gdk::ModifierType::CONTROL_MASK) {
             stop_button_for_key.emit_clicked();
+            glib::Propagation::Stop
+        } else if key == gtk4::gdk::Key::Escape {
+            // Cancel without transcribing
+            window_for_key.close();
             glib::Propagation::Stop
         } else {
             glib::Propagation::Proceed
