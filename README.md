@@ -7,9 +7,14 @@ A voice-to-text dictation app for Linux. Speak into your microphone and have the
 1. Launch Jot (or trigger via keyboard shortcut)
 2. A "Recording..." window appears and captures audio
 3. Speak into your microphone
-4. Press Ctrl+Y or click "Stop Recording"
+4. Press Ctrl+Y or click "Stop Recording" (or Escape to cancel)
 5. Whisper transcribes your speech locally
 6. The text is typed into the previously focused window
+
+### Keyboard shortcuts
+
+- **Ctrl+Y** - Stop recording and transcribe
+- **Escape** - Cancel without transcribing
 
 ## Requirements
 
