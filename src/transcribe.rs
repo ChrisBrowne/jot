@@ -42,7 +42,6 @@ impl Transcriber {
                 }
             }
         }
-        println!("MOOOOO: this is the text from the transscriber {}", text);
 
         Ok(text.trim().to_string())
     }
@@ -50,9 +49,11 @@ impl Transcriber {
 
 fn get_model_path() -> Result<PathBuf> {
     let home = std::env::var("HOME").map_err(|_| anyhow!("HOME not set"))?;
-    let model_name = std::env::var("JOT_WHISPER_MODEL")
-        .unwrap_or_else(|_| "ggml-base.en.bin".to_string());
-    let path = PathBuf::from(home).join(".local/share/jot/models").join(&model_name);
+    let model_name =
+        std::env::var("JOT_WHISPER_MODEL").unwrap_or_else(|_| "ggml-base.en.bin".to_string());
+    let path = PathBuf::from(home)
+        .join(".local/share/jot/models")
+        .join(&model_name);
 
     if !path.exists() {
         return Err(anyhow!(
@@ -61,7 +62,9 @@ fn get_model_path() -> Result<PathBuf> {
             mkdir -p ~/.local/share/jot/models\n\
             wget -O ~/.local/share/jot/models/{} \\\n  \
             https://huggingface.co/ggerganov/whisper.cpp/resolve/main/{}",
-            path, model_name, model_name
+            path,
+            model_name,
+            model_name
         ));
     }
 
