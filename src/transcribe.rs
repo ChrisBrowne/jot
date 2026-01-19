@@ -32,14 +32,14 @@ impl Transcriber {
             .full(params, audio)
             .map_err(|e| anyhow!("Transcription failed: {}", e))?;
 
-        let num_segments = state
-            .full_n_segments()
-            .map_err(|e| anyhow!("Failed to get segments: {}", e))?;
+        let num_segments = state.full_n_segments();
 
         let mut text = String::new();
         for i in 0..num_segments {
-            if let Ok(segment) = state.full_get_segment_text(i) {
-                text.push_str(&segment);
+            if let Some(segment) = state.get_segment(i) {
+                if let Ok(segment_text) = segment.to_str_lossy() {
+                    text.push_str(&segment_text);
+                }
             }
         }
         println!("MOOOOO: this is the text from the transscriber {}", text);

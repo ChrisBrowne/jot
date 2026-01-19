@@ -27,6 +27,14 @@ fn build_ui(app: &Application) {
         AudioRecorder::new().expect("Failed to create audio recorder"),
     ));
 
+    // Load the transcriber in background so window appears immediately
+    let (transcriber_tx, transcriber_rx) = mpsc::channel::<Result<Transcriber, String>>();
+    thread::spawn(move || {
+        let result = Transcriber::new().map_err(|e| e.to_string());
+        let _ = transcriber_tx.send(result);
+    });
+    let transcriber_rx = Rc::new(RefCell::new(Some(transcriber_rx)));
+
     // Read model name from environment variable
     let model_name = std::env::var("JOT_WHISPER_MODEL")
         .unwrap_or_else(|_| "ggml-base.en.bin".to_string());
@@ -92,6 +100,7 @@ fn build_ui(app: &Application) {
         .expect("Failed to start recording");
 
     let recorder_for_button = Rc::clone(&recorder);
+    let transcriber_rx_for_button = Rc::clone(&transcriber_rx);
     let recording_label_clone = recording_label.clone();
     let status_label_clone = status_label.clone();
     let stop_button_clone = stop_button.clone();
@@ -112,12 +121,17 @@ fn build_ui(app: &Application) {
 
         let samples = recorder_for_button.borrow_mut().stop();
 
+        // Take the receiver - can only be used once
+        let transcriber_rx = transcriber_rx_for_button.borrow_mut().take();
+
         // Create channel for receiving result from thread
         let (tx, rx) = mpsc::channel::<Result<String, String>>();
 
         thread::spawn(move || {
             let result = (|| {
-                let transcriber = Transcriber::new().map_err(|e| e.to_string())?;
+                // Wait for transcriber to finish loading (blocks if not ready)
+                let transcriber_rx = transcriber_rx.ok_or("Transcriber receiver already used")?;
+                let transcriber = transcriber_rx.recv().map_err(|e| e.to_string())??;
                 transcriber.transcribe(&samples).map_err(|e| e.to_string())
             })();
             let _ = tx.send(result);
