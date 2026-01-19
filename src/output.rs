@@ -24,7 +24,7 @@ pub fn type_text(text: &str) -> Result<()> {
 
     let status = Command::new("ydotool")
         .env("YDOTOOL_SOCKET", socket_path)
-        .args(["type", "--", text])
+        .args(["type", "--key-delay", "1", "--", text])
         .status()?;
 
     if !status.success() {
